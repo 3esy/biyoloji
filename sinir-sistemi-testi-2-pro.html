@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyin Arenası PRO</title>
+<style>
+:root{--ink:#111;--cream:#fff4d6;--teal:#00b8a9;--coral:#ff5d73;--yellow:#ffd23f;--blue:#3a86ff}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--cream);color:var(--ink);font-family:"Arial Black","Segoe UI",Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}
+canvas{position:fixed;inset:0;pointer-events:none}
+#net{z-index:0}#confetti{z-index:9}
+.card{width:100%;max-width:780px;background:#fff;border:4px solid var(--ink);border-radius:8px;box-shadow:10px 10px 0 var(--ink);padding:28px;position:relative;z-index:1;animation:in .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes in{from{transform:translateY(30px) scale(.96);opacity:0}}
+.screen{display:none}.screen.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.tag{display:inline-block;background:var(--yellow);border:3px solid var(--ink);padding:4px 12px;font-size:.8rem;transform:rotate(-2deg);margin:0 6px 12px 0}
+h1{font-size:3rem;line-height:1;text-transform:uppercase;letter-spacing:-1px}
+h1 span{background:var(--teal);padding:0 8px;border:3px solid var(--ink);display:inline-block;transform:rotate(1.5deg)}
+p{font-family:"Segoe UI",Arial,sans-serif;font-weight:600}
+.lead{margin:16px 0;font-size:1.08rem;line-height:1.45}
+.player{display:flex;align-items:center;gap:12px;margin:18px 0 22px}
+.badge{width:52px;height:52px;border-radius:50%;background:var(--coral);border:3px solid var(--ink);display:grid;place-items:center;font-size:1.5rem;color:#fff}
+.player small{display:block;font-family:"Segoe UI",Arial,sans-serif;font-weight:600;color:#555}
+.btn{font:inherit;cursor:pointer;background:var(--blue);color:#fff;border:4px solid var(--ink);border-radius:8px;padding:13px 26px;font-size:1.05rem;box-shadow:5px 5px 0 var(--ink);text-transform:uppercase;transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translate(5px,5px);box-shadow:none}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.o:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.9rem;gap:8px}
+.top b{background:var(--ink);color:var(--yellow);padding:4px 10px;border-radius:6px}
+.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.35);background:var(--teal)}}
+.boxes{display:flex;gap:6px;margin-bottom:12px}
+.bx{flex:1;height:14px;border:3px solid var(--ink);background:#fff}
+.bx.d{background:var(--teal)}.bx.n{background:var(--yellow);animation:pulse .9s infinite alternate}
+@keyframes pulse{to{transform:translateY(-4px)}}
+.timer{height:16px;border:3px solid var(--ink);background:#fff;margin-bottom:18px;border-radius:4px;overflow:hidden}
+#tbar{display:block;height:100%;width:100%;background:var(--teal)}
+#tbar.low{background:var(--coral);animation:flash .4s infinite alternate}
+@keyframes flash{to{opacity:.55}}
+#q{font-size:1.3rem;line-height:1.35;margin-bottom:18px;font-family:"Segoe UI",Arial,sans-serif;font-weight:800;min-height:3.4em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.o{font:inherit;cursor:pointer;text-align:left;background:#fff;border:4px solid var(--ink);border-radius:8px;padding:12px;min-height:84px;box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column;gap:6px;transition:transform .08s,box-shadow .08s;animation:fade .35s backwards}
+.o:nth-child(2){animation-delay:.05s}.o:nth-child(3){animation-delay:.1s}.o:nth-child(4){animation-delay:.15s}
+.o i{font-style:normal;background:var(--ink);color:#fff;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;font-size:.85rem}
+.o span{font-family:"Segoe UI",Arial,sans-serif;font-weight:700;font-size:1rem;line-height:1.3}
+.o:hover:not(:disabled){background:#e6f0ff}
+.o:active:not(:disabled){transform:translate(5px,5px);box-shadow:none}
+.o.ok{background:var(--teal);color:#fff}.o.ok i{background:#fff;color:var(--ink)}
+.o.no{background:var(--coral);color:#fff;animation:nope .35s}.o.no i{background:#fff;color:var(--ink)}
+.o.gone{opacity:.2;pointer-events:none}
+.o:disabled{cursor:default}
+@keyframes nope{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.jk{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+.jk .btn{padding:8px 16px;font-size:.85rem;box-shadow:3px 3px 0 var(--ink);background:var(--yellow);color:var(--ink)}
+.mute{margin-left:auto;background:#fff!important}
+.rank{font-size:2.6rem;line-height:1.05;text-transform:uppercase;transform:rotate(-2deg);margin-bottom:8px;-webkit-text-stroke:2px var(--ink)}
+.rank.bad{color:var(--coral)}.rank.good{color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{border:4px solid var(--ink);border-radius:8px;padding:10px;text-align:center;background:var(--cream)}
+.stat b{display:block;font-size:1.7rem}.stat small{font-family:"Segoe UI",Arial,sans-serif;font-weight:700}
+.ans{background:var(--yellow);border:4px solid var(--ink);border-radius:8px;padding:12px 16px;margin:14px 0 20px}
+.ans small{display:block;font-family:"Segoe UI",Arial,sans-serif;font-weight:700;margin-bottom:4px}
+.trophy{width:120px;display:none;margin:0 auto 4px;animation:bob 1s ease-in-out infinite alternate}
+.win .trophy{display:block}
+@keyframes bob{to{transform:translateY(-10px) rotate(3deg)}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:18px}h1{font-size:2.1rem}.rank{font-size:1.9rem}.stats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="net"></canvas><canvas id="confetti"></canvas>
+<main class="card">
+
+<section id="welcome" class="screen on">
+  <span class="tag">BİYOLOJİ · SİNİR SİSTEMİ</span><span class="tag">10 SORU</span><span class="tag">20 SN</span><span class="tag">2 JOKER</span>
+  <h1>Beyin<br><span>Arenası</span></h1>
+  <p class="lead">Hızlı cevapla, daha çok puan kazan. Üst üste doğrularla seri bonusu yap. Süre dolarsa ya da yanlış yaparsan oyun biter.</p>
+  <div class="player"><div class="badge" id="badge">?</div><div><small>Oyuncu</small><strong id="pname"></strong><small id="hi"></small></div></div>
+  <button class="btn" id="start">Başla</button>
+</section>
+
+<section id="game" class="screen">
+  <div class="top"><span id="num"></span><b id="score">0 PUAN</b><span id="streak"></span></div>
+  <div class="boxes" id="boxes"></div>
+  <div class="timer"><i id="tbar"></i></div>
+  <div id="q"></div>
+  <div class="grid" id="opts"></div>
+  <div class="jk">
+    <button class="btn" id="j50">50:50</button>
+    <button class="btn" id="jpas">Soruyu geç</button>
+    <button class="btn mute" id="mute">Ses: açık</button>
+  </div>
+</section>
+
+<section id="end" class="screen">
+  <svg class="trophy" viewBox="0 0 120 130" aria-hidden="true">
+    <path d="M30 14h60v34a30 30 0 0 1-60 0z" fill="#ffd23f" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M30 24H12v10a22 22 0 0 0 22 22M90 24h18v10a22 22 0 0 1-22 22" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+    <path d="M60 78v22M38 104h44v14H38z" fill="#ffd23f" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M60 28l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ff5d73" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+  </svg>
+  <span class="tag" id="etag"></span>
+  <div class="rank" id="rank"></div>
+  <p class="lead" id="etext"></p>
+  <div class="stats">
+    <div class="stat"><b id="s1"></b><small>PUAN</small></div>
+    <div class="stat"><b id="s2"></b><small>DOĞRU</small></div>
+    <div class="stat"><b id="s3"></b><small>REKOR PUAN</small></div>
+  </div>
+  <div class="ans" id="ansbox"><small>Doğru cevap şuydu:</small><strong id="rightAns"></strong></div>
+  <button class="btn" id="again">Tekrar oyna</button>
+</section>
+
+</main>
+
+<script>
+/* Oyuncunun adını buradan değiştir */
+const ISIM = "Adını Buraya Yaz";
+
+const BANK=[
+["Merkezî sinir sistemi hangi iki ana yapıdan oluşur?",["Beyin ve omurilik","Beyin ve beyincik","Omurilik ve omurilik soğanı","Somatik ve otonom sinir sistemi"],0],
+["İşlevlerine göre nöron çeşitleri arasında hangisi yer almaz?",["Duyu nöronu","Ara nöron","Motor nöron","Denge nöronu"],3],
+["Duyu ve iç organlardan gelen uyaranları alan nöron çeşidi hangisidir?",["Motor nöron","Duyu nöronu","Ara nöron","Efektör nöron"],1],
+["Tepkiyi kas veya salgı bezi gibi tepki organlarına ileten nöron hangisidir?",["Duyu nöronu","Ara nöron","Motor nöron","Reseptör"],2],
+["Beyin ve omurilikte oluşan tepkinin gözlendiği kas veya salgı bezi gibi organlara ne ad verilir?",["Efektör (tepki organı)","Reseptör","Sinaps","Gangliyon"],0],
+["Hızlı ve istemsiz gerçekleşen otomatik tepkilere ne denir?",["Öğrenme","Refleks","Hafıza","Uyanıklık"],1],
+["İnsandaki sinir sistemi hangi iki temel bölüme ayrılır?",["Ön beyin ve arka beyin","Merkezî sinir sistemi ve çevresel sinir sistemi","Somatik ve otonom sistem","Ak madde ve gri madde"],1],
+["Beyni koruyan kemik yapı aşağıdakilerden hangisidir?",["Kafatası kemikleri","Köprücük kemiği","Kürek kemiği","Kaval kemiği"],0],
+["Beyin ve omuriliği saran üç katlı zar tabakasına ne ad verilir?",["Pleura","Perikard","Meninges","Periton"],2],
+["İnce zar ile örümceksi zar arasını dolduran sıvı hangisidir?",["Safra sıvısı","BOS (Beyin Omurilik Sıvısı)","Lenf sıvısı","Kan plazması"],1],
+["Beyin hangi üç ana bölümde incelenir?",["Ön beyin, orta beyin ve arka beyin","Uç beyin, ara beyin ve omurilik","Talamus, hipotalamus ve pons","Sağ beyin, sol beyin ve beyincik"],0],
+["İnsan beynindeki en büyük kısım hangisidir?",["Orta beyin","Ön beyin","Beyincik","Omurilik soğanı"],1],
+["Koku duyusu hariç diğer duyuların beyin kabuğuna iletilmesinde görevli ara beyin yapısı hangisidir?",["Talamus","Beyincik","Omurilik","Pons"],0],
+["Açlık, susuzluk ve vücut sıcaklığı gibi iç dengenin korunmasında görevli ara beyin yapısı hangisidir?",["Talamus","Hipotalamus","Orta beyin","Omurilik soğanı"],1],
+["Göz bebeğinin ışıkta küçülüp karanlıkta büyümesi refleksi hangi beyin kısmıyla ilgilidir?",["Orta beyin","Beyincik","Omurilik soğanı","Nasırlı cisim"],0],
+["Hareket ve vücut dengesinin kontrol edildiği arka beyin yapısı hangisidir?",["Beyincik","Talamus","Hipotalamus","Orta beyin"],0],
+["Solunum ve dolaşım gibi hayati olayların düzenlendiği kısım hangisidir?",["Beyincik","Omurilik soğanı","Talamus","Nasırlı cisim"],1],
+["Omurlar arasından geçen ve yaklaşık 45 cm uzunluğunda olan merkezi sinir sistemi organı hangisidir?",["Beyin","Beyincik","Omurilik","Pons"],2],
+["Bilinçli olarak yapılan kas hareketlerini kontrol eden çevresel sinir sistemi bölümü hangisidir?",["Otonom sinir sistemi","Somatik sinir sistemi","Sempatik sistem","Parasempatik sistem"],1],
+["Sindirim, dolaşım ve solunum gibi istemsiz çalışan iç sistemleri kontrol eden bölüm hangisidir?",["Somatik sinir sistemi","Otonom sinir sistemi","Beyincik","Duyu bölümü"],1]
+];
+
+const $=id=>document.getElementById(id);
+const L="ABCD",COUNT=10,TIME=20;
+let Q=[],spare=[],i=0,locked=false,score=0,streak=0,correct=0,left=TIME,tm=null,j50=true,jpas=true,muted=false,ac;
+
+$("pname").textContent=ISIM;
+$("badge").textContent=ISIM.trim().charAt(0).toUpperCase();
+function hi(){try{return +localStorage.getItem("ba_hi")||0}catch(e){return 0}}
+function setHi(v){try{localStorage.setItem("ba_hi",v)}catch(e){}}
+$("hi").textContent="Rekor puan: "+hi();
+
+function shuffle(a){a=a.slice();for(let n=a.length-1;n>0;n--){const m=Math.floor(Math.random()*(n+1));[a[n],a[m]]=[a[m],a[n]]}return a}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on")}
+const build=([q,o,a])=>{const ord=shuffle([0,1,2,3]);return [q,ord.map(k=>o[k]),ord.indexOf(a)]};
+
+/* ses */
+function snd(f,d,t,v,dl){
+  if(muted)return;
+  try{
+    ac=ac||new AudioContext();
+    const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+(dl||0);
+    o.type=t||"square";o.frequency.value=f;g.gain.setValueAtTime(v||.05,s);
+    g.gain.exponentialRampToValueAtTime(.0001,s+d);
+    o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d);
+  }catch(e){}
+}
+const sOk=()=>{snd(660,.1);snd(880,.16,"square",.05,.1)};
+const sNo=()=>{snd(200,.4,"sawtooth",.07);snd(140,.5,"sawtooth",.07,.18)};
+const sWin=()=>[523,659,784,1047,784,1047].forEach((f,k)=>snd(f,.18,"square",.05,k*.13));
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent="Ses: "+(muted?"kapalı":"açık")};
+
+function start(){
+  const all=shuffle(BANK).map(build);
+  Q=all.slice(0,COUNT);spare=all.slice(COUNT);
+  i=0;score=0;streak=0;correct=0;j50=true;jpas=true;
+  show("game");render();
+}
+
+function render(){
+  locked=false;
+  const [q,o]=Q[i];
+  $("num").textContent="SORU "+(i+1)+"/"+Q.length;
+  $("score").textContent=score+" PUAN";
+  $("streak").textContent=streak>1?"SERİ x"+streak:"";
+  $("boxes").innerHTML=Q.map((_,k)=>'<div class="bx '+(k<i?"d":k===i?"n":"")+'"></div>').join("");
+  $("q").textContent=q;
+  $("opts").innerHTML="";
+  o.forEach((t,k)=>{
+    const b=document.createElement("button");
+    b.className="o";b.innerHTML="<i>"+L[k]+"</i><span></span>";
+    b.lastChild.textContent=t;b.onclick=()=>pick(k);
+    $("opts").appendChild(b);
+  });
+  $("j50").disabled=!j50;$("jpas").disabled=!jpas||!spare.length;
+  left=TIME;tick();
+  clearInterval(tm);
+  tm=setInterval(()=>{left-=.1;tick();if(left<=0){clearInterval(tm);fail(-1)}},100);
+}
+function tick(){
+  const b=$("tbar");
+  b.style.width=Math.max(0,left/TIME*100)+"%";
+  b.className=left<6?"low":"";
+}
+
+function pick(k){
+  if(locked)return;
+  locked=true;clearInterval(tm);
+  const a=Q[i][2],btns=[...document.querySelectorAll(".o")];
+  btns.forEach(x=>x.disabled=true);
+  if(k===a){
+    btns[k].classList.add("ok");
+    streak++;correct++;
+    score+=100+Math.round(left*5)+(streak-1)*20;
+    $("score").textContent=score+" PUAN";$("score").classList.remove("pop");void $("score").offsetWidth;$("score").classList.add("pop");
+    sOk();i++;
+    setTimeout(()=>{i>=Q.length?finish(true):render()},800);
+  }else fail(k);
+}
+
+function fail(k){
+  locked=true;sNo();
+  const a=Q[i][2],btns=[...document.querySelectorAll(".o")];
+  btns.forEach(x=>x.disabled=true);
+  if(k>=0)btns[k].classList.add("no");
+  btns[a].classList.add("ok");
+  setTimeout(()=>finish(false,k<0),1300);
+}
+
+$("j50").onclick=()=>{
+  if(locked||!j50)return;
+  j50=false;$("j50").disabled=true;
+  const a=Q[i][2],btns=[...document.querySelectorAll(".o")];
+  shuffle([0,1,2,3].filter(k=>k!==a)).slice(0,2).forEach(k=>{btns[k].classList.add("gone");btns[k].disabled=true});
+  snd(500,.1,"triangle");
+};
+$("jpas").onclick=()=>{
+  if(locked||!jpas||!spare.length)return;
+  jpas=false;Q[i]=spare.pop();snd(400,.08,"triangle");render();
+};
+
+function finish(won,timeout){
+  clearInterval(tm);
+  const best=Math.max(hi(),score);setHi(best);
+  $("end").className="screen on"+(won?" win":"");
+  document.querySelectorAll(".screen").forEach(s=>{if(s.id!=="end")s.classList.remove("on")});
+  $("s1").textContent=score;$("s2").textContent=correct+"/"+Q.length;$("s3").textContent=best;
+  $("ansbox").style.display=won?"none":"block";
+  const r=$("rank");
+  if(won){
+    r.textContent="Beyin efsanesi!";r.className="rank good";
+    $("etag").textContent="TAM PUAN";
+    $("etext").textContent=ISIM+", 10 sorunun hepsini bildin. Sinir sisteminin hakimi sensin!";
+    sWin();confetti();
+  }else{
+    const rk=correct<3?"Çırak nöron":correct<6?"Sinaps avcısı":correct<9?"Beyin kaşifi":"Neredeyse dahi";
+    r.textContent="Oyun bitti!";r.className="rank bad";
+    $("etag").textContent="Ünvanın: "+rk;
+    $("etext").textContent=(timeout?"Süre doldu! ":"")+correct+" soruyu bildin, "+(correct+1)+". soruda takıldın.";
+    const q=Q[i];$("rightAns").textContent=L[q[2]]+") "+q[1][q[2]];
+  }
+}
+$("start").onclick=start;
+$("again").onclick=start;
+
+document.addEventListener("keydown",e=>{
+  if(!$("game").classList.contains("on"))return;
+  const k="abcd1234".indexOf(e.key.toLowerCase());
+  if(k>=0)pick(k%4);
+});
+
+/* nöron ağı arka planı */
+const nc=$("net"),nx=nc.getContext("2d");let nodes=[];
+function rs(){
+  nc.width=innerWidth;nc.height=innerHeight;
+  nodes=Array.from({length:Math.min(60,Math.floor(innerWidth/26))},()=>({x:Math.random()*nc.width,y:Math.random()*nc.height,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5}));
+}
+function net(){
+  nx.clearRect(0,0,nc.width,nc.height);
+  nodes.forEach(n=>{n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>nc.width)n.vx*=-1;if(n.y<0||n.y>nc.height)n.vy*=-1});
+  for(let a=0;a<nodes.length;a++){
+    for(let b=a+1;b<nodes.length;b++){
+      const d=Math.hypot(nodes[a].x-nodes[b].x,nodes[a].y-nodes[b].y);
+      if(d<150){nx.strokeStyle="rgba(0,184,169,"+(.5*(1-d/150))+")";nx.lineWidth=2;nx.beginPath();nx.moveTo(nodes[a].x,nodes[a].y);nx.lineTo(nodes[b].x,nodes[b].y);nx.stroke()}
+    }
+    nx.fillStyle="#111";nx.beginPath();nx.arc(nodes[a].x,nodes[a].y,3,0,6.3);nx.fill();
+  }
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)requestAnimationFrame(net);
+}
+addEventListener("resize",rs);rs();net();
+
+function confetti(){
+  const c=$("confetti"),x=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  const cols=["#ff5d73","#ffd23f","#00b8a9","#3a86ff","#111"];
+  const p=Array.from({length:140},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,w:6+Math.random()*8,h:10+Math.random()*10,v:2+Math.random()*4,r:Math.random()*6,s:(Math.random()-.5)*.2,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let t=0;
+  (function f(){
+    x.clearRect(0,0,c.width,c.height);
+    p.forEach(o=>{o.y+=o.v;o.r+=o.s;x.save();x.translate(o.x,o.y);x.rotate(o.r);x.fillStyle=o.c;x.fillRect(-o.w/2,-o.h/2,o.w,o.h);x.restore()});
+    if(++t<280)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+</script>
+</body>
+</html>
